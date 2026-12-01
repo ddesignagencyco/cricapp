@@ -10,6 +10,7 @@ export const OFFICIAL_CRICKET_CHANNELS: OfficialCricketChannelSeed[] = [
   { name: 'ACC', channelId: 'UC7ITT3ooYWDYY_ehIUbt6eg', handle: '@AsianCricketCouncilTV', teamName: null },
   { name: 'ECN', channelId: 'UCzpKcXOP32CxF-X6iTpM7EQ', handle: '@europeancricketnetwork', teamName: null },
   { name: 'PCB', channelId: 'UCiWrjBhlICf_L_RK5y6Vrxw', handle: '@pakistancricket', teamName: 'Pakistan' },
+  { name: 'Pakistan Super League', channelId: 'UCpNzXJ5jpcJojC5mHQvGA8w', handle: '@PakistanSuperLeagueOfficial', teamName: 'PSL' },
   { name: 'Cricket Australia', channelId: 'UCkBY0aHJP9BwjZLDYxAQrKg', handle: '@cricketcomau', teamName: 'Australia' },
   { name: 'ECB', channelId: 'UCz1D0n02BR3t51KuBOPmfTQ', handle: '@officialenglandcricket', teamName: 'England' },
   { name: 'New Zealand Cricket', channelId: 'UCuKowzPg2-A0FcmyPa3yWug', handle: '@nzctv', teamName: 'New Zealand' },
