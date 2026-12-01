@@ -10,6 +10,22 @@ export type SiteSocialLink = {
   value: string;
 };
 
+export type SiteKitConfig = {
+  gaMeasurementId: string | null;
+  gtmContainerId: string | null;
+  searchConsoleToken: string | null;
+  ga4PropertyId: string | null;
+  searchConsoleSiteUrl: string | null;
+};
+
+export const EMPTY_SITE_KIT: SiteKitConfig = {
+  gaMeasurementId: null,
+  gtmContainerId: null,
+  searchConsoleToken: null,
+  ga4PropertyId: null,
+  searchConsoleSiteUrl: null,
+};
+
 export type SiteSettings = {
   email: string | null;
   supportEmail: string | null;
@@ -22,6 +38,7 @@ export type SiteSettings = {
   workingHours: string | null;
   socials: SiteSocialLink[];
   ads: AdConfig;
+  siteKit?: SiteKitConfig;
   updatedAt: string | null;
 };
 
@@ -42,6 +59,7 @@ export type SiteSettingsInput = {
   workingHours?: string;
   socials?: SiteSocialLink[];
   ads?: AdConfigInput;
+  siteKit?: Partial<SiteKitConfig>;
 };
 
 export const EMPTY_SITE_SETTINGS: SiteSettings = {
@@ -56,6 +74,7 @@ export const EMPTY_SITE_SETTINGS: SiteSettings = {
   workingHours: null,
   socials: [],
   ads: EMPTY_AD_CONFIG,
+  siteKit: EMPTY_SITE_KIT,
   updatedAt: null,
 };
 

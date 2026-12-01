@@ -123,6 +123,38 @@ export class AdConfigResponseDto {
   adsterra!: Record<string, unknown>;
 }
 
+export class SiteKitConfigDto {
+  @ApiPropertyOptional({ example: 'G-XXXXXXXXXX', nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  gaMeasurementId?: string | null;
+
+  @ApiPropertyOptional({ example: 'GTM-XXXXXXX', nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  gtmContainerId?: string | null;
+
+  @ApiPropertyOptional({ example: 'google-site-verification-token', nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(256)
+  searchConsoleToken?: string | null;
+
+  @ApiPropertyOptional({ example: '123456789', nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  ga4PropertyId?: string | null;
+
+  @ApiPropertyOptional({ example: 'https://criczapp.com', nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(256)
+  searchConsoleSiteUrl?: string | null;
+}
+
 export class UpdateSiteSettingsDto {
   @ApiPropertyOptional({ example: 'hello@criczapp.com' })
   @IsOptional()
@@ -190,6 +222,12 @@ export class UpdateSiteSettingsDto {
   @ValidateNested()
   @Type(() => AdConfigDto)
   ads?: AdConfigDto;
+
+  @ApiPropertyOptional({ type: SiteKitConfigDto, description: 'Google Site Kit (GA4, GTM, Search Console) config.' })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => SiteKitConfigDto)
+  siteKit?: SiteKitConfigDto;
 }
 
 export class SiteSettingsResponseDto {
@@ -225,6 +263,9 @@ export class SiteSettingsResponseDto {
 
   @ApiProperty({ type: AdConfigResponseDto })
   ads!: AdConfigResponseDto;
+
+  @ApiPropertyOptional({ type: SiteKitConfigDto })
+  siteKit?: SiteKitConfigDto;
 
   @ApiPropertyOptional({ description: 'ISO timestamp of last update.' })
   updatedAt!: string | null;

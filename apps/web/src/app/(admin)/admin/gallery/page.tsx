@@ -7,7 +7,9 @@ import {
   CloudUpload,
   Film,
   ImageIcon,
+  Link2,
   Loader2,
+  Pencil,
   Trash2,
   Upload,
   X,
@@ -26,7 +28,9 @@ import AdminPagination from '../../../../components/admin/AdminPagination';
 import RemoteImage from '../../../../components/RemoteImage';
 import {
   deleteGalleryMedia,
+  updateGalleryMedia,
   uploadGalleryMedia,
+  type GalleryMedia,
   type GalleryMediaType,
 } from '../../../../services/gallery';
 import { galleryKeys } from '../../../../queries/keys';
@@ -58,6 +62,11 @@ export default function AdminGalleryPage() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [editItem, setEditItem] = useState<GalleryMedia | null>(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editCaption, setEditCaption] = useState('');
+  const [editLinkUrl, setEditLinkUrl] = useState('');
+  const [editBusy, setEditBusy] = useState(false);
   const [page, setPage] = useState(1);
   const queryClient = useQueryClient();
   const galleryQuery = useGalleryQuery({ page, limit: LIMIT, type: filter || undefined });
@@ -366,15 +375,31 @@ export default function AdminGalleryPage() {
                       </p>
                     )}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setDeleteId(item.id)}
-                    className="grid h-7 w-7 shrink-0 place-items-center rounded-md hover:bg-danger/10"
-                    style={{ color: 'var(--admin-danger)' }}
-                    title="Delete"
-                  >
-                    <Trash2 size={14} />
-                  </button>
+                  <div className="flex shrink-0 items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditItem(item);
+                        setEditTitle(item.title || '');
+                        setEditCaption(item.caption || '');
+                        setEditLinkUrl(item.linkUrl || '');
+                      }}
+                      className="grid h-7 w-7 shrink-0 place-items-center rounded-md hover:bg-[var(--admin-input-bg)]"
+                      style={{ color: 'var(--admin-text-secondary)' }}
+                      title="Edit title, caption & hyperlink"
+                    >
+                      <Pencil size={13} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteId(item.id)}
+                      className="grid h-7 w-7 shrink-0 place-items-center rounded-md hover:bg-danger/10"
+                      style={{ color: 'var(--admin-danger)' }}
+                      title="Delete"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
@@ -409,6 +434,73 @@ export default function AdminGalleryPage() {
           }
         }}
       />
+
+      {editItem && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-label="Edit gallery item">
+          <div className="w-full max-w-md rounded-lg p-5 space-y-4" style={{ background: 'var(--admin-card)', border: '1px solid var(--admin-border)' }}>
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-bold" style={{ color: 'var(--admin-text)' }}>Edit Gallery Item</h2>
+              <button type="button" onClick={() => setEditItem(null)} className="grid h-7 w-7 place-items-center rounded-md" style={{ color: 'var(--admin-text-muted)' }}>
+                <X size={16} />
+              </button>
+            </div>
+            <AdminField label="Title">
+              <AdminInput value={editTitle} onChange={(e) => setEditTitle(e.target.value)} placeholder="Photo or video title" />
+            </AdminField>
+            <AdminField label="Hyperlink (Optional)">
+              <div className="relative">
+                <Link2 size={13} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--admin-text-muted)' }} />
+                <AdminInput value={editLinkUrl} onChange={(e) => setEditLinkUrl(e.target.value)} placeholder="https://... or /news/..." style={{ paddingLeft: '2rem' }} />
+              </div>
+            </AdminField>
+            <AdminField label="Caption">
+              <textarea
+                rows={3}
+                value={editCaption}
+                onChange={(e) => setEditCaption(e.target.value)}
+                placeholder="Optional caption..."
+                className="w-full rounded-md px-3 py-2 text-sm outline-none"
+                style={{ border: '1px solid var(--admin-border)', background: 'var(--admin-input-bg)', color: 'var(--admin-text)' }}
+              />
+            </AdminField>
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setEditItem(null)}
+                className="rounded-md px-3.5 py-2 text-xs font-semibold"
+                style={{ border: '1px solid var(--admin-border)', color: 'var(--admin-text-secondary)' }}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={editBusy}
+                onClick={async () => {
+                  setEditBusy(true);
+                  try {
+                    await updateGalleryMedia(editItem.id, {
+                      title: editTitle.trim() || null,
+                      caption: editCaption.trim() || null,
+                      linkUrl: editLinkUrl.trim() || null,
+                    });
+                    await queryClient.invalidateQueries({ queryKey: galleryKeys.lists() });
+                    toast.success('Gallery item updated.');
+                    setEditItem(null);
+                  } catch {
+                    toast.error('Could not update gallery item.');
+                  } finally {
+                    setEditBusy(false);
+                  }
+                }}
+                className="btn-brand inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-xs font-bold disabled:opacity-50"
+              >
+                {editBusy && <Loader2 size={13} className="animate-spin" />}
+                Save Changes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

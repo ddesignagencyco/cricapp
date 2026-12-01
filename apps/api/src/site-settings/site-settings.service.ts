@@ -10,6 +10,26 @@ import {
 } from './ad.config.js';
 import type { SiteSocialLinkDto, UpdateSiteSettingsDto } from './dto/site-settings.dto.js';
 
+export interface SiteKitConfig {
+  gaMeasurementId: string | null;
+  gtmContainerId: string | null;
+  searchConsoleToken: string | null;
+  ga4PropertyId: string | null;
+  searchConsoleSiteUrl: string | null;
+}
+
+export function normalizeSiteKitConfig(raw: unknown): SiteKitConfig {
+  const obj = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
+  const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null);
+  return {
+    gaMeasurementId: str(obj.gaMeasurementId),
+    gtmContainerId: str(obj.gtmContainerId),
+    searchConsoleToken: str(obj.searchConsoleToken),
+    ga4PropertyId: str(obj.ga4PropertyId),
+    searchConsoleSiteUrl: str(obj.searchConsoleSiteUrl),
+  };
+}
+
 export type SiteSettingsView = {
   email: string | null;
   supportEmail: string | null;
@@ -22,6 +42,7 @@ export type SiteSettingsView = {
   workingHours: string | null;
   socials: SiteSocialLinkDto[];
   ads: AdConfig;
+  siteKit: SiteKitConfig;
   updatedAt: string | null;
 };
 
@@ -65,6 +86,7 @@ export class SiteSettingsService {
     workingHours: string | null;
     socials: Prisma.JsonValue;
     ads: Prisma.JsonValue;
+    siteKit?: Prisma.JsonValue;
     updatedAt: Date;
   } | null): SiteSettingsView {
     const socials = Array.isArray(row?.socials)
@@ -82,6 +104,7 @@ export class SiteSettingsService {
       workingHours: row?.workingHours ?? null,
       socials,
       ads: normalizeAdConfig(row?.ads),
+      siteKit: normalizeSiteKitConfig(row?.siteKit),
       updatedAt: row?.updatedAt?.toISOString() ?? null,
     };
   }
@@ -154,6 +177,23 @@ export class SiteSettingsService {
       });
     }
 
+    let siteKit: SiteKitConfig | undefined;
+    if (dto.siteKit !== undefined) {
+      const current = await this.prisma.siteSettings.findUnique({
+        where: { id: SETTINGS_ID },
+        select: { siteKit: true },
+      });
+      const base = normalizeSiteKitConfig(current?.siteKit);
+      siteKit = normalizeSiteKitConfig({
+        ...base,
+        ...(dto.siteKit.gaMeasurementId !== undefined ? { gaMeasurementId: dto.siteKit.gaMeasurementId } : {}),
+        ...(dto.siteKit.gtmContainerId !== undefined ? { gtmContainerId: dto.siteKit.gtmContainerId } : {}),
+        ...(dto.siteKit.searchConsoleToken !== undefined ? { searchConsoleToken: dto.siteKit.searchConsoleToken } : {}),
+        ...(dto.siteKit.ga4PropertyId !== undefined ? { ga4PropertyId: dto.siteKit.ga4PropertyId } : {}),
+        ...(dto.siteKit.searchConsoleSiteUrl !== undefined ? { searchConsoleSiteUrl: dto.siteKit.searchConsoleSiteUrl } : {}),
+      });
+    }
+
     const row = await this.prisma.siteSettings.upsert({
       where: { id: SETTINGS_ID },
       create: {
@@ -169,6 +209,7 @@ export class SiteSettingsService {
         workingHours: dto.workingHours?.trim() || null,
         socials: (socials ?? []) as unknown as Prisma.InputJsonValue,
         ads: toAdConfigJson(ads ?? { ...EMPTY_AD_CONFIG }),
+        siteKit: (siteKit ?? normalizeSiteKitConfig({})) as unknown as Prisma.InputJsonValue,
       },
       update: {
         ...(dto.email !== undefined ? { email: dto.email.trim() || null } : {}),
@@ -188,6 +229,9 @@ export class SiteSettingsService {
           ? { socials: socials as unknown as Prisma.InputJsonValue }
           : {}),
         ...(ads !== undefined ? { ads: toAdConfigJson(ads) } : {}),
+        ...(siteKit !== undefined
+          ? { siteKit: siteKit as unknown as Prisma.InputJsonValue }
+          : {}),
       },
     });
 

@@ -882,6 +882,7 @@ model GalleryMedia {
   id           String   @id @default(uuid())
   title        String?
   caption      String?  @db.Text
+  linkUrl      String?  @map("link_url")
   type         String
   purpose      String   @default("gallery")
   url          String
@@ -920,8 +921,60 @@ model SiteSettings {
   // per-size default ad units and per-placement overrides. Shape documented in
   // src/site-settings/ad.config.ts.
   ads          Json     @default("{}")
+  siteKit      Json     @default("{}") @map("site_kit")
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
   @@map("site_settings")
+}
+
+// --- Automated YouTube Stream & Video Hub -----------------------------------
+
+model YoutubeChannelSource {
+  id             String         @id @default(uuid())
+  name           String
+  channelId      String         @unique @map("channel_id")
+  handle           String?
+  teamName         String?        @map("team_name")
+  enabled          Boolean        @default(true)
+  includeKeywords  String[]       @default([]) @map("include_keywords")
+  excludeKeywords  String[]       @default([]) @map("exclude_keywords")
+  allowedTypes     String[]       @default(["live", "highlights", "interview", "squad", "video"]) @map("allowed_types")
+  maxVideosPerSync Int            @default(50) @map("max_videos_per_sync")
+  lastSyncedAt     DateTime?      @map("last_synced_at")
+  lastStatus     String?        @map("last_status")
+  lastError      String?        @map("last_error") @db.Text
+  videosImported Int            @default(0) @map("videos_imported")
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+  videos         CricketVideo[]
+
+  @@index([enabled])
+  @@map("youtube_channel_sources")
+}
+
+model CricketVideo {
+  id              String               @id @default(uuid())
+  youtubeVideoId  String               @unique @map("youtube_video_id")
+  channelSourceId String               @map("channel_source_id")
+  title           String
+  description     String?              @db.Text
+  thumbnailUrl    String?              @map("thumbnail_url")
+  embedUrl        String               @map("embed_url")
+  videoType       String               @default("video") @map("video_type")
+  teamTag         String?              @map("team_tag")
+  playerTags      String[]             @default([]) @map("player_tags")
+  matchId         String?              @map("match_id")
+  isGeoBlockedPk  Boolean              @default(false) @map("is_geo_blocked_pk")
+  isVisible       Boolean              @default(true) @map("is_visible")
+  publishedAt     DateTime             @map("published_at")
+  createdAt       DateTime             @default(now()) @map("created_at")
+  updatedAt       DateTime             @updatedAt @map("updated_at")
+  channelSource   YoutubeChannelSource @relation(fields: [channelSourceId], references: [id], onDelete: Cascade)
+
+  @@index([videoType])
+  @@index([teamTag])
+  @@index([publishedAt])
+  @@index([isVisible, isGeoBlockedPk])
+  @@map("cricket_videos")
 }

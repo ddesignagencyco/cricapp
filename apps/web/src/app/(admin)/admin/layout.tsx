@@ -33,6 +33,7 @@ import {
   Rss,
   PanelLeftClose,
   PanelLeftOpen,
+  BarChart3,
 } from 'lucide-react';
 import { useAuth } from '../../../components/AuthProvider';
 import { useTheme } from '../../../components/ThemeProvider';
@@ -61,6 +62,7 @@ const adminNav = [
   { to: '/admin/newsletter', label: 'Newsletter', icon: Mail },
   { to: '/admin/editorial', label: 'Editorial', icon: ScrollText },
   { to: '/admin/ads', label: 'Ads Manager', icon: Megaphone },
+  { to: '/admin/site-kit', label: 'Site Kit', icon: BarChart3 },
   { to: '/admin/settings', label: 'Settings', icon: Settings },
 ];
 

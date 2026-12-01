@@ -1,4 +1,4 @@
-import { apiGet, apiGetOptional, apiPost, apiDelete, extractPage, API_ORIGIN } from './api/client';
+import { apiGet, apiGetOptional, apiPost, apiPatch, apiDelete, extractPage, API_ORIGIN } from './api/client';
 import { authHeaders } from './auth';
 
 export type GalleryMediaType = 'image' | 'short' | 'video';
@@ -7,6 +7,7 @@ export interface GalleryMedia {
   id: string;
   title: string | null;
   caption: string | null;
+  linkUrl?: string | null;
   type: GalleryMediaType;
   url: string;
   thumbnailUrl: string | null;
@@ -48,6 +49,7 @@ export async function uploadGalleryMedia(input: {
   type: GalleryMediaType;
   title?: string;
   caption?: string;
+  linkUrl?: string;
   onProgress?: (percent: number) => void;
 }): Promise<GalleryMedia> {
   const body = new FormData();
@@ -55,6 +57,7 @@ export async function uploadGalleryMedia(input: {
   body.append('type', input.type);
   if (input.title) body.append('title', input.title);
   if (input.caption) body.append('caption', input.caption);
+  if (input.linkUrl) body.append('linkUrl', input.linkUrl);
 
   if (!input.onProgress || typeof XMLHttpRequest === 'undefined') {
     return apiPost<GalleryMedia>('/gallery', body, { headers: authHeaders() });
@@ -104,6 +107,13 @@ export async function uploadGalleryMedia(input: {
     xhr.onabort = () => reject(new Error('Upload cancelled.'));
     xhr.send(body);
   });
+}
+
+export function updateGalleryMedia(
+  id: string,
+  input: { title?: string | null; caption?: string | null; linkUrl?: string | null },
+): Promise<GalleryMedia> {
+  return apiPatch<GalleryMedia>(`/gallery/${id}`, input, { headers: authHeaders() });
 }
 
 export async function deleteGalleryMedia(id: string): Promise<void> {

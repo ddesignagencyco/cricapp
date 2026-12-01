@@ -21,6 +21,7 @@ import {
 } from '../../../../components/admin/AdminShared';
 import AdminPagination from '../../../../components/admin/AdminPagination';
 import { createStream, deleteStream, fetchStreamsPage, updateStream, type StreamInput } from '../../../../services/streams';
+import YoutubeChannelsAdminSection from '../../../../components/admin/YoutubeChannelsAdminSection';
 import Badge from '../../../../components/Badge';
 import type { Stream } from '../../../../types/index';
 import RemoteImage from '../../../../components/RemoteImage';
@@ -503,6 +504,8 @@ export default function AdminStreamsPage() {
         onCancel={() => setDeleteId(null)}
         onConfirm={remove}
       />
+
+      <YoutubeChannelsAdminSection />
     </div>
   );
 }

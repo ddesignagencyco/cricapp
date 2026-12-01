@@ -33,6 +33,12 @@ export class UploadGalleryMediaDto {
   @MaxLength(2000)
   caption?: string;
 
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  linkUrl?: string;
+
   @ApiPropertyOptional({
     enum: MEDIA_PURPOSES,
     description: 'gallery = public gallery; editorial = news covers / admin library only',
@@ -55,4 +61,24 @@ export class AdminGalleryListQuery extends GalleryListQuery {
   @IsOptional()
   @IsIn(MEDIA_PURPOSES)
   purpose?: MediaPurpose;
+}
+
+export class UpdateGalleryMediaDto {
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(150)
+  title?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  caption?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  linkUrl?: string | null;
 }

@@ -35,7 +35,7 @@ function asPhoto(item: GalleryMedia): GalleryPhoto {
     id: item.id,
     src: item.url,
     title: item.title || 'Gallery image',
-    href: '/gallery?tab=images',
+    href: item.linkUrl || '/gallery?tab=images',
     excerpt: item.caption || undefined,
   };
 }
@@ -47,7 +47,7 @@ function asClip(item: GalleryMedia): GalleryShort {
     image: item.thumbnailUrl || undefined,
     embedUrl: item.url,
     rawUrl: item.url,
-    href: `/gallery?tab=${item.type === 'short' ? 'shorts' : 'videos'}`,
+    href: item.linkUrl || `/gallery?tab=${item.type === 'short' ? 'shorts' : 'videos'}`,
     kind: 'video',
   };
 }

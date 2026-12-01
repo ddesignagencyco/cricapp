@@ -14,6 +14,7 @@ import { PUBLIC_GALLERY_PURPOSE } from './gallery.constants.js';
 import type {
   AdminGalleryListQuery,
   GalleryListQuery,
+  UpdateGalleryMediaDto,
   UploadGalleryMediaDto,
 } from './dto/gallery.dto.js';
 
@@ -164,6 +165,7 @@ export class GalleryService {
         data: {
           title: dto.title?.trim() || null,
           caption: dto.caption?.trim() || null,
+          linkUrl: dto.linkUrl?.trim() || null,
           type: dto.type,
           purpose,
           url: uploaded.url,
@@ -183,6 +185,19 @@ export class GalleryService {
         .catch(() => undefined);
       throw error;
     }
+  }
+
+  async update(id: string, dto: UpdateGalleryMediaDto) {
+    const existing = await this.prisma.galleryMedia.findUnique({ where: { id } });
+    if (!existing) throw new NotFoundException('Gallery media not found');
+    return this.prisma.galleryMedia.update({
+      where: { id },
+      data: {
+        ...(dto.title !== undefined ? { title: dto.title?.trim() || null } : {}),
+        ...(dto.caption !== undefined ? { caption: dto.caption?.trim() || null } : {}),
+        ...(dto.linkUrl !== undefined ? { linkUrl: dto.linkUrl?.trim() || null } : {}),
+      },
+    });
   }
 
   async remove(id: string) {

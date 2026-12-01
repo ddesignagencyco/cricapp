@@ -39,6 +39,8 @@ import { MetricsModule } from './common/metrics.module.js';
 import { LandingModule } from './landing/landing.module.js';
 import { RssFeedsModule } from './rss-feeds/rss-feeds.module.js';
 import { EditorialModule } from './editorial/editorial.module.js';
+import { SiteKitModule } from './site-kit/site-kit.module.js';
+import { YoutubeVideosModule } from './youtube-videos/youtube-videos.module.js';
 
 @Module({
   imports: [
@@ -90,6 +92,8 @@ import { EditorialModule } from './editorial/editorial.module.js';
     LandingModule,
     RssFeedsModule,
     EditorialModule,
+    SiteKitModule,
+    YoutubeVideosModule,
   ],
   providers: [
     RequestLogger,

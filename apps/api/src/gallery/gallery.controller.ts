@@ -6,6 +6,7 @@ import {
   MaxFileSizeValidator,
   Param,
   ParseFilePipe,
+  Patch,
   Post,
   Query,
   UploadedFile,
@@ -28,6 +29,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import {
   AdminGalleryListQuery,
   GalleryListQuery,
+  UpdateGalleryMediaDto,
   UploadGalleryMediaDto,
 } from './dto/gallery.dto.js';
 import { GalleryService } from './gallery.service.js';
@@ -102,6 +104,14 @@ export class GalleryController {
     @Body() dto: UploadGalleryMediaDto,
   ) {
     return this.galleryService.upload(file, dto);
+  }
+
+  @Patch(':id')
+  @UseGuards(JwtAuthGuard, AdminGuard)
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Update gallery media title, caption, or hyperlink' })
+  update(@Param('id') id: string, @Body() dto: UpdateGalleryMediaDto) {
+    return this.galleryService.update(id, dto);
   }
 
   @Delete(':id')

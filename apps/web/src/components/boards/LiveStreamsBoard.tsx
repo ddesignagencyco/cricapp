@@ -18,6 +18,7 @@ import EditorialSidebar from './EditorialSidebar';
 import { StreamsBodySkeleton } from '../skeletons/Skeletons';
 import { toPlayerEmbedUrl } from '../../utils/streamEmbed';
 import RemoteImage from '../RemoteImage';
+import CricketVideosSection from '../CricketVideosSection';
 
 function buildEmbedUrl(stream: Stream): string | null {
   const raw = stream.embedUrl || (stream as { streamUrl?: string }).streamUrl || '';
@@ -208,6 +209,8 @@ export default function LiveStreamsBoard() {
           </div>
         </div>
       )}
+
+      <CricketVideosSection />
     </div>
   );
 }
