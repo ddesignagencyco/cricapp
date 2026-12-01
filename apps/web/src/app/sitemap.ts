@@ -23,6 +23,7 @@ const staticRoutes = [
   '/gallery',
   '/stories',
   '/streams',
+  '/videos',
   '/tours',
   '/tournaments',
   '/about',

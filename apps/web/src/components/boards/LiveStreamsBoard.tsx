@@ -110,15 +110,14 @@ export default function LiveStreamsBoard() {
       ) : error ? (
         <ErrorState message="Streams are temporarily unavailable." onRetry={() => setRetryKey((k) => k + 1)} />
       ) : !featured ? (
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-stretch">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
           <div className="flex min-w-0 flex-col gap-6">
             <EmptyState
               title={`No ${status} streams`}
               message="Streams appear here when an administrator publishes a stream URL."
             />
-            <div className="mt-auto">
-              <AdSlot placement="streams-bottom" />
-            </div>
+            <CricketVideosSection limit={6} columnsClassName="grid grid-cols-1 gap-4 sm:grid-cols-2" />
+            <AdSlot placement="streams-bottom" />
           </div>
           <EditorialSidebar topPlacement="streams-sidebar" variant="media" />
         </div>
@@ -210,7 +209,7 @@ export default function LiveStreamsBoard() {
         </div>
       )}
 
-      <CricketVideosSection />
+      {featured ? <CricketVideosSection /> : null}
     </div>
   );
 }
