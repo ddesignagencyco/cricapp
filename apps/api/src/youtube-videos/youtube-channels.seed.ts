@@ -21,6 +21,7 @@ export const OFFICIAL_CRICKET_CHANNELS: OfficialCricketChannelSeed[] = [
   { name: 'Afghanistan Cricket', channelId: 'UCdFZnFf0nGeync5_gLJvcfg', handle: '@ACBofficial', teamName: 'Afghanistan' },
   { name: 'Zimbabwe Cricket', channelId: 'UCe-5I6Hd1Oxy9xke1a_LIaQ', handle: '@zimbabwecricket431', teamName: 'Zimbabwe' },
   { name: 'Sports Central DRM', channelId: 'UC-fzWbU1zavz77kP1gPPdSg', handle: '@SportsCentralOfficial', teamName: 'Pakistan' },
+  { name: 'Tamasha Sports', channelId: 'UCX49tdEOWfOrkBiwZ9VX2GQ', handle: '@tamasha.digital', teamName: 'Pakistan' },
   { name: 'Cricket Nepal', channelId: 'UClpu0IX_KhT4IlQzmEs76sg', handle: '@cricketassociationofnepal', teamName: 'Nepal' },
   { name: 'Cricket Scotland', channelId: 'UC-PTVoMuQbduPiUguSVaqfA', handle: '@CricketScotlandTV', teamName: 'Scotland' },
   { name: 'Cricket Netherlands', channelId: 'UCvBdh4MaNoWRCwJDaUrO-BQ', handle: '@KNCBCricket', teamName: 'Netherlands' },
