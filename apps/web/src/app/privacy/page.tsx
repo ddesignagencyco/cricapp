@@ -3,6 +3,7 @@ import EditorialLayout from '../../components/EditorialLayout';
 import { fetchEditorialPage } from '../../services/editorial';
 import { loadSiteSettings } from '../../services/siteSettings';
 import type { AdConfig } from '../../lib/advertisements/registry';
+import type { SiteKitConfig } from '../../services/siteSettings';
 
 export const metadata = {
   title: 'Privacy Policy',
@@ -61,20 +62,24 @@ const TRAILING_SECTIONS: Section[] = [
  * moment `ads.mode` is switched to `adsense` — AdSense sets third-party cookies.
  * Deriving the copy from the config means the claim cannot drift out of date again.
  */
-function sectionsFor(ads: AdConfig): Section[] {
+function sectionsFor(ads: AdConfig, siteKit?: SiteKitConfig): Section[] {
   const advertisingLive = ads.mode === 'adsense' && Boolean(ads.clientId);
+  const analyticsLive = Boolean(siteKit?.gaMeasurementId || siteKit?.gtmContainerId);
 
-  const cookies: Section = advertisingLive
-    ? {
-        id: 'cookies-tracking',
-        title: 'Cookies & Tracking',
-        text: 'CriczApp uses cookies to maintain your session preferences and analyse traffic. While advertising is enabled we also use Google AdSense, which places third-party cookies and similar technologies to serve ads based on your prior visits to this and other websites. You can control or remove cookies through your browser settings, and you can opt out of personalised advertising at Google Ads Settings and of third-party vendor cookies at aboutads.info.',
-      }
-    : {
-        id: 'cookies-tracking',
-        title: 'Cookies & Tracking',
-        text: 'CriczApp uses cookies to maintain your session preferences and analyse traffic. You can control cookie settings through your browser. We do not use third-party advertising trackers.',
-      };
+  const cookies: Section = {
+    id: 'cookies-tracking',
+    title: 'Cookies & Tracking',
+    text: [
+      'CriczApp uses essential cookies to maintain your session preferences and theme settings.',
+      analyticsLive
+        ? 'We use Google Analytics (GA4) and Google Tag Manager cookies (such as _ga) to measure pageviews, traffic sources, and site performance in aggregate. You can opt out of Google Analytics via your browser settings or the Google Analytics Opt-out Browser Add-on.'
+        : 'When Google Analytics (GA4) is enabled in Site Kit settings, first-party analytics cookies (such as _ga) are used to measure aggregate traffic and site performance.',
+      advertisingLive
+        ? 'While advertising is enabled we also use Google AdSense, which places third-party cookies and similar technologies to serve ads based on your prior visits to this and other websites. You can opt out of personalised advertising at Google Ads Settings and of third-party vendor cookies at aboutads.info.'
+        : 'You can control or remove cookies through your browser settings at any time.',
+      'Pages featuring embedded official cricket videos or live streams use YouTube’s embedded player, which may set third-party cookies governed by Google’s Privacy Policy.',
+    ].join(' '),
+  };
 
   const advertising: Section[] = advertisingLive
     ? [
@@ -93,8 +98,8 @@ export default async function PrivacyPage() {
   const cms = await fetchEditorialPage('privacy').catch(() => null);
   if (cms?.content?.trim()) return <EditorialDocument page={cms} />;
 
-  const { ads } = await loadSiteSettings();
-  const sections = sectionsFor(ads);
+  const { ads, siteKit } = await loadSiteSettings();
+  const sections = sectionsFor(ads, siteKit);
 
   return (
     <EditorialLayout

@@ -20,13 +20,18 @@ const sections: PolicySection[] = [
   },
   {
     id: 'analytics-cookies',
-    title: 'Analytics Cookies',
-    text: 'CriczApp does not currently set third-party analytics cookies. If we add analytics to understand how the site is used, this policy will be updated first and the data will only be used in aggregate.',
+    title: 'Analytics Cookies (Google Analytics)',
+    text: 'When enabled, CriczApp uses Google Analytics (GA4) and Google Tag Manager cookies (such as _ga and _ga_*) to understand aggregate traffic, popular cricket pages, and site performance. You can opt out using browser cookie controls or the Google Analytics Opt-out Browser Add-on.',
   },
   {
     id: 'advertising-cookies',
-    title: 'Advertising Cookies',
-    text: 'When advertising is enabled, Google and its partners use cookies to serve ads based on your visits to this and other websites, to limit how often you see an ad, and to measure ad performance. You can opt out of personalised advertising in Google Ads Settings, and of many third-party vendors at aboutads.info.',
+    title: 'Advertising Cookies (Google AdSense)',
+    text: 'When advertising is enabled, Google AdSense and its partners use cookies to serve ads based on your visits to this and other websites, to limit how often you see an ad, and to measure ad performance. You can opt out of personalised advertising in Google Ads Settings, and of many third-party vendors at aboutads.info.',
+  },
+  {
+    id: 'embedded-media-cookies',
+    title: 'Embedded Video Cookies (YouTube)',
+    text: 'Official cricket videos and live streams embedded via YouTube may set cookies or collect playback telemetry when you load or play a video, subject to Google’s Privacy Policy.',
   },
   {
     id: 'managing-cookies',
@@ -45,7 +50,7 @@ export default function CookiePolicyPage() {
     <PolicySectionsPage
       slug="cookie-policy"
       title="Cookie Policy"
-      updatedAt="2026-11-12"
+      updatedAt="2026-12-03"
       intro="How CriczApp uses cookies and similar technologies, and the choices you have."
       sections={sections}
       footer={
