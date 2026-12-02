@@ -55,7 +55,7 @@ export default function CricketVideosSection() {
   }, [type, team, q, page]);
 
   return (
-    <section className="space-y-4 pt-6 border-t border-lborder">
+    <section className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-medium uppercase tracking-wider text-accent">Official Channels</p>

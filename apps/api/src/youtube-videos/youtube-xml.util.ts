@@ -84,3 +84,24 @@ export function isGeoBlockedInPakistan(
   }
   return false;
 }
+
+const NON_CRICKET_SPORTS_RX =
+  /\b(football|soccer|futsal|la\s*liga|laliga|premier\s*league|champions\s*league|uefa|fifa|ucl|europa\s*league|bundesliga|serie\s*a|ligue\s*1|saudi\s*pro|barcelona|fc\s*barcelona|real\s*madrid|atletico\s*madrid|hansi\s*flick|manchester\s*united|manchester\s*city|man\s*utd|man\s*city|liverpool|arsenal|chelsea|tottenham|bayern|psg|juventus|inter\s*milan|ac\s*milan|messi|ronaldo|mbappe|lamine\s*yamal|neymar|nba|basketball|ufc|mma|boxing|tennis|wimbledon|grand\s*slam|atp|wta|formula\s*1|f1\s*gp|motogp|badminton|kabaddi|field\s*hockey|ice\s*hockey|snooker|golf|pga)\b/i;
+
+const DEDICATED_CRICKET_CHANNEL_RX = /\b(cricket|icc|acc|ecn|pcb|ecb|windies)\b/i;
+
+const CRICKET_KEYWORDS_RX =
+  /\b(cricket|psl|ilt20|ipl|wpl|bbl|wbbl|cpl|bpl|lpl|sa20|mlc|the\s*hundred|test\s*match|odi|t20i?|wicket|wickets|innings|batter|batsman|bowler|bowling|batting|stumps|century|fifty|sixes|fours|run\s*out|lbw|caught|bowled|super\s*over|asia\s*cup|world\s*cup|champions\s*trophy|ashes|pcb|icc|acc|bcci|babar|shaheen|rizwan|fakhar|kohli|rohit|bumrah|cummins|starc|smith|root|stokes|kane\s*williamson|karachi\s*kings|lahore\s*qalandars|islamabad\s*united|peshawar\s*zalmi|quetta\s*gladiators|multan\s*sultans|mi\s*emirates|knight\s*riders|desert\s*vipers|dubai\s*capitals|sharjah\s*warriorz|gulf\s*giants)\b/i;
+
+export function isCricketVideo(
+  title: string,
+  description?: string | null,
+  channelName?: string | null,
+): boolean {
+  const text = `${title} ${description || ''}`;
+  if (NON_CRICKET_SPORTS_RX.test(text)) return false;
+  if (channelName && !DEDICATED_CRICKET_CHANNEL_RX.test(channelName)) {
+    return CRICKET_KEYWORDS_RX.test(text);
+  }
+  return true;
+}

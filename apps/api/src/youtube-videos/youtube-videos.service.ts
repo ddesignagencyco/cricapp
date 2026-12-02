@@ -15,6 +15,7 @@ import {
 import { OFFICIAL_CRICKET_CHANNELS } from './youtube-channels.seed.js';
 import {
   classifyVideoType,
+  isCricketVideo,
   isGeoBlockedInPakistan,
   parseYoutubeAtomXml,
   type ParsedYoutubeEntry,
@@ -34,6 +35,7 @@ export class YoutubeVideosService implements OnModuleInit, OnModuleDestroy {
   async onModuleInit() {
     try {
       await this.seedOfficialChannels();
+      await this.purgeNonCricketVideos();
     } catch (err) {
       this.logger.debug(`Channel seed skipped: ${err instanceof Error ? err.message : String(err)}`);
     }
@@ -215,10 +217,49 @@ export class YoutubeVideosService implements OnModuleInit, OnModuleDestroy {
     });
   }
 
+  private async checkPlayabilityWithoutApiKey(
+    videoIds: string[],
+  ): Promise<Map<string, { liveBroadcastContent?: string; isGeoBlockedPk: boolean }>> {
+    const map = new Map<string, { liveBroadcastContent?: string; isGeoBlockedPk: boolean }>();
+    const concurrency = 5;
+    for (let i = 0; i < videoIds.length; i += concurrency) {
+      const batch = videoIds.slice(i, i + concurrency);
+      await Promise.all(
+        batch.map(async (id) => {
+          try {
+            const res = await fetch(`https://www.youtube.com/watch?v=${encodeURIComponent(id)}`, {
+              headers: {
+                'User-Agent': 'Mozilla/5.0',
+                'Accept-Language': 'en-US,en;q=0.9',
+              },
+              signal: AbortSignal.timeout(4000),
+            });
+            if (!res.ok) return;
+            const html = await res.text();
+            const unplayable = /"playabilityStatus":\s*\{\s*"status":\s*"(?:UNPLAYABLE|ERROR|LOGIN_REQUIRED)"/i.test(
+              html,
+            );
+            const isLive = /"isLiveNow":\s*true/i.test(html);
+            map.set(id, {
+              liveBroadcastContent: isLive ? 'live' : undefined,
+              isGeoBlockedPk: unplayable,
+            });
+          } catch {
+            // Ignore transient timeouts
+          }
+        }),
+      );
+    }
+    return map;
+  }
+
   private async fetchYoutubeApiMetadata(videoIds: string[]) {
     const apiKey = this.config.get<string>('YOUTUBE_API_KEY')?.trim();
+    if (!apiKey) {
+      return this.checkPlayabilityWithoutApiKey(videoIds);
+    }
     const map = new Map<string, { liveBroadcastContent?: string; isGeoBlockedPk: boolean }>();
-    if (!apiKey || videoIds.length === 0) return map;
+    if (videoIds.length === 0) return map;
 
     for (let i = 0; i < videoIds.length; i += 50) {
       const chunk = videoIds.slice(i, i + 50);
@@ -347,6 +388,10 @@ export class YoutubeVideosService implements OnModuleInit, OnModuleDestroy {
       let inserted = 0;
       let skippedFilter = 0;
       for (const entry of entries) {
+        if (!isCricketVideo(entry.title, entry.description, channel.name)) {
+          skippedFilter += 1;
+          continue;
+        }
         const meta = apiMeta.get(entry.youtubeVideoId);
         const videoType = classifyVideoType(entry.title, meta?.liveBroadcastContent);
         const isGeoBlockedPk = meta?.isGeoBlockedPk ?? false;
@@ -452,6 +497,46 @@ export class YoutubeVideosService implements OnModuleInit, OnModuleDestroy {
       });
       throw err;
     }
+  }
+
+  async purgeNonCricketVideos(): Promise<{ deletedVideos: number; deletedStreams: number }> {
+    const videos = await this.prisma.cricketVideo.findMany({
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        embedUrl: true,
+        channelSource: { select: { name: true } },
+      },
+    });
+    const badIds: string[] = [];
+    const badEmbeds: string[] = [];
+    for (const v of videos) {
+      if (!isCricketVideo(v.title, v.description, v.channelSource?.name)) {
+        badIds.push(v.id);
+        badEmbeds.push(v.embedUrl);
+      }
+    }
+    let deletedVideos = 0;
+    let deletedStreams = 0;
+    if (badIds.length > 0) {
+      const res = await this.prisma.cricketVideo.deleteMany({ where: { id: { in: badIds } } });
+      deletedVideos = res.count;
+    }
+    const streams = await this.prisma.liveStream.findMany({
+      select: { id: true, title: true, streamUrl: true, provider: true },
+    });
+    const badStreamIds = streams
+      .filter((s) => badEmbeds.includes(s.streamUrl) || !isCricketVideo(s.title, null, s.provider))
+      .map((s) => s.id);
+    if (badStreamIds.length > 0) {
+      const res = await this.prisma.liveStream.deleteMany({ where: { id: { in: badStreamIds } } });
+      deletedStreams = res.count;
+    }
+    if (deletedVideos > 0 || deletedStreams > 0) {
+      this.logger.log(`Purged ${deletedVideos} non-cricket videos and ${deletedStreams} non-cricket streams`);
+    }
+    return { deletedVideos, deletedStreams };
   }
 
   async syncAllEnabled() {

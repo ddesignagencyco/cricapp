@@ -27,6 +27,7 @@ import {
   Sparkles,
   Sun,
   Trophy,
+  Tv,
   Wrench,
   User,
   UserPlus,
@@ -51,6 +52,7 @@ const primaryNavItems: NavItem[] = [
   { to: '/', label: 'Home', icon: Home },
   { to: '/matches', label: 'Matches', icon: Activity },
   { to: '/streams', label: 'Streams', icon: Radio },
+  { to: '/videos', label: 'Videos', icon: Tv },
   { to: '/schedules', label: 'Schedule', icon: Calendar },
   { to: '/psl', label: 'PSL', icon: Trophy },
   { to: '/news', label: 'News', icon: Newspaper },
@@ -71,6 +73,7 @@ const liveItems: NavItem[] = [
   { to: '/', label: 'Home', icon: Home },
   { to: '/matches', label: 'Matches', icon: Activity },
   { to: '/streams', label: 'Streams', icon: Radio },
+  { to: '/videos', label: 'Videos', icon: Tv },
   { to: '/schedules', label: 'Schedule', icon: Calendar },
   { to: '/predictions', label: 'Predictions', icon: Sparkles },
 ];
