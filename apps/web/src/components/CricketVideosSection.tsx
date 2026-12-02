@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Play, Search, Tv, X } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowRight, Play, Search, Tv, X } from 'lucide-react';
 import { fetchCricketVideos, fetchCricketVideoTeams, type CricketVideoItem } from '../services/videos';
 import RemoteImage from './RemoteImage';
 import Pagination from './Pagination';
@@ -14,7 +15,17 @@ const VIDEO_TABS = [
   { key: 'live', label: 'Live' },
 ] as const;
 
-export default function CricketVideosSection() {
+type CricketVideosSectionProps = {
+  standalone?: boolean;
+  limit?: number;
+  columnsClassName?: string;
+};
+
+export default function CricketVideosSection({
+  standalone = false,
+  limit = 12,
+  columnsClassName = 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3',
+}: CricketVideosSectionProps) {
   const [type, setType] = useState<string>('all');
   const [team, setTeam] = useState<string>('');
   const [teams, setTeams] = useState<string[]>([]);
@@ -34,7 +45,7 @@ export default function CricketVideosSection() {
     let cancelled = false;
     const timer = setTimeout(() => {
       setLoading(true);
-      fetchCricketVideos({ page, limit: 12, type, team: team || undefined, q: q.trim() || undefined })
+      fetchCricketVideos({ page, limit, type, team: team || undefined, q: q.trim() || undefined })
         .then((res) => {
           if (cancelled) return;
           setItems(res.items);
@@ -52,17 +63,34 @@ export default function CricketVideosSection() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [type, team, q, page]);
+  }, [type, team, q, page, limit]);
 
   return (
-    <section className="space-y-4">
+    <section className={standalone ? 'space-y-5' : 'space-y-4 border-t border-lborder pt-6'}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-accent">Official Channels</p>
-          <h2 className="mt-1 flex items-center gap-2 text-xl font-semibold text-mtext">
-            <Tv size={18} className="text-accent" aria-hidden="true" />
-            Cricket Video & Media Hub
-          </h2>
+          <div className="flex items-center gap-3">
+            <p className="text-xs font-medium uppercase tracking-wider text-accent">Official Channels</p>
+            {!standalone && (
+              <Link
+                href="/videos"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline"
+              >
+                All videos <ArrowRight size={12} aria-hidden="true" />
+              </Link>
+            )}
+          </div>
+          {standalone ? (
+            <h1 className="mt-1 flex items-center gap-2 text-2xl font-semibold text-mtext">
+              <Tv size={20} className="text-accent" aria-hidden="true" />
+              Cricket Video & Media Hub
+            </h1>
+          ) : (
+            <h2 className="mt-1 flex items-center gap-2 text-xl font-semibold text-mtext">
+              <Tv size={18} className="text-accent" aria-hidden="true" />
+              Cricket Video & Media Hub
+            </h2>
+          )}
           <p className="mt-0.5 text-sm text-stext">
             Auto-curated highlights, press conferences, and squad announcements from official cricket boards.
           </p>
@@ -121,8 +149,8 @@ export default function CricketVideosSection() {
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => (
+        <div className={columnsClassName}>
+          {Array.from({ length: Math.min(limit, 6) }).map((_, i) => (
             <div key={i} className="aspect-video animate-pulse rounded-xl bg-secondary" />
           ))}
         </div>
@@ -132,7 +160,7 @@ export default function CricketVideosSection() {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className={columnsClassName}>
             {items.map((video) => (
               <button
                 key={video.id}
@@ -174,7 +202,7 @@ export default function CricketVideosSection() {
             ))}
           </div>
           {totalPages > 1 && (
-            <Pagination page={page} totalPages={totalPages} total={total} limit={12} onPageChange={setPage} />
+            <Pagination page={page} totalPages={totalPages} total={total} limit={limit} onPageChange={setPage} />
           )}
         </>
       )}
